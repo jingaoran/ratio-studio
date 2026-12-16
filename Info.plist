@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+ <key>CFBundleExecutable</key><string>RatioStudio</string>
+ <key>CFBundleDisplayName</key><string>光比工作室</string>
+ <key>CFBundleName</key><string>光比工作室</string>
+ <key>CFBundleIdentifier</key><string>local.photography.RatioStudio</string>
+ <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+ <key>CFBundlePackageType</key><string>APPL</string>
+ <key>CFBundleIconFile</key><string>Studio.icns</string>
+ <key>CFBundleVersion</key><string>3</string>
+ <key>CFBundleShortVersionString</key><string>1.2</string>
+ <key>CFBundleDevelopmentRegion</key><string>zh_CN</string>
+ <key>CFBundleLocalizations</key><array><string>zh-Hans</string></array>
+ <key>NSHighResolutionCapable</key><true/>
+ <key>LSMinimumSystemVersion</key><string>14.0</string>
+ <key>CFBundleDocumentTypes</key>
+ <array><dict>
+  <key>CFBundleTypeName</key><string>照片</string>
+  <key>CFBundleTypeRole</key><string>Viewer</string>
+  <key>LSHandlerRank</key><string>Alternate</string>
+  <key>LSItemContentTypes</key><array><string>public.camera-raw-image</string><string>public.image</string></array>
+ </dict></array>
+</dict>
+</plist>

@@ -1,0 +1,14 @@
+.DS_Store
+dist/
+.build/
+Assets/Studio.icns
+*.app/
+*.zip
+*.[Nn][Ee][Ff]
+*.[Rr][Aa][Ww]
+*.[Dd][Nn][Gg]
+*.[Jj][Pp][Gg]
+*.[Jj][Pp][Ee][Gg]
+*.[Pp][Nn][Gg]
+*.csv
+.env*
