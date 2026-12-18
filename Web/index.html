@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src studio-photo:; script-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>光比工作室</title>
+<link rel="stylesheet" href="studio.css">
+<script defer src="grade.js"></script>
+<script defer src="studio.js"></script>
+</head>
+<body>
+<header id="top">
+  <span class="brand"><svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="17" r="11" stroke="#efede5" stroke-width="1.6"/><path fill="#efede5" d="M16 6a11 11 0 0 0 0 22Z"/><path d="M16 1v4M8 3.3l1.5 2.6M2 9l2.5 1.5M24 3.3l-1.5 2.6M30 9l-2.5 1.5" stroke="#ffab66" stroke-width="1.9" stroke-linecap="round"/><circle cx="16" cy="17" r="2" fill="#ffab66"/></svg>光比测算</span>
+  <span class="private text-icon"><i data-icon="lock"></i>仅在本机处理</span>
+  <span class="spacer"></span>
+  <button data-act="help" class="quiet"><i data-icon="help"></i>测光说明</button>
+  <button id="all" data-act="export" class="secondary" hidden disabled><i data-icon="export"></i>导出全部</button>
+  <button id="more" data-act="pick" class="primary" hidden title="导入更多照片   ⌘O"><i data-icon="plus"></i>导入照片</button>
+</header>
+<main id="home">
+  <div class="home-wrap">
+    <section id="dropbox">
+      <div class="dropinner">
+        <svg viewBox="0 0 104 80" width="88" height="68" fill="none" stroke-width="1.7" aria-hidden="true">
+          <rect x="14" y="21" width="60" height="43" rx="6" fill="#28292b" stroke="#68696b" transform="rotate(-14 44 42)"/>
+          <g transform="rotate(7 57 39)"><rect x="25" y="14" width="64" height="49" rx="6" fill="#222325" stroke="#d3d3d2"/>
+            <path d="M26 53l16-16q3-3 6 0l11 11 5-5q3-3 6 0l17 16" stroke="#d3d3d2" stroke-linejoin="round"/>
+            <circle cx="66" cy="29" r="5.5" fill="#ffac68" stroke="none"/></g>
+          <circle cx="84" cy="58" r="14" fill="#ffac68" stroke="#222325" stroke-width="3"/>
+          <path d="M84 53v10M79 58h10" stroke="#222325" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <h1>拖入 RAW 照片</h1>
+        <p>逐张分析面部受光和阴影，测算光比并生成六档对照图。支持多选。</p>
+        <div class="actions">
+          <button data-act="pick" class="primary big"><i data-icon="folder"></i>选择照片<kbd>⌘ O</kbd></button>
+          <button data-act="example" id="demo" class="secondary big" hidden>查看示例<i data-icon="right"></i></button>
+        </div>
+      </div>
+      <small>NEF　ARW　CR2 / CR3　RAF　DNG　·　JPG　HEIC　TIFF　PNG</small>
+    </section>
+    <div class="ref-title"><h2>光比参考</h2><span>亮侧不变，暗侧逐档减弱</span></div>
+    <div id="spheres" class="grid"></div>
+  </div>
+</main>
+<main id="workspace" hidden>
+  <aside>
+    <div class="aside-title"><b>照片</b><span id="count"></span><span class="spacer"></span><button class="quiet" data-act="clear" title="清空当前列表，原文件保持不变">清空</button></div>
+    <nav id="files"></nav>
+    <button class="add-row" data-act="pick"><i data-icon="plus"></i>添加照片</button>
+    <div id="progress"></div>
+  </aside>
+  <div id="results" tabindex="-1"></div>
+</main>
+<dialog id="guide" class="sheet">
+  <div class="title"><h2>测光说明</h2><button data-act="close" class="icon" title="关闭"><i data-icon="close"></i></button></div>
+  <h3>面部光比怎么测</h3>
+  <p>优先在主脸的可见皮肤上识别受光区和阴影区。橙色和蓝色标注对应两区，未标色处不计入均值。应用会尽量排除眉眼、嘴唇、发丝、强反光和过渡区域。遮挡、硬光和彩色灯可能影响分区，请对照原片检查。</p>
+  <p>如需比较特定位置，可切换至「两点测光」并拖动 A、B。分区不足时会标明「脸颊两点估算」。未识别到脸时显示「画面两点估算」，该值不代表面部光比。</p>
+  <h3>读数如何计算</h3>
+  <p>面部光比为受光区的平均线性亮度除以阴影区的平均线性亮度，档差为 log₂(光比)。例如 4:1 相差 2 EV，10:1 约相差 3.32 EV。读数受物体反射率和相机处理影响，无法直接换算成灯具功率。</p>
+  <p>RAW 由 macOS 按拍摄白平衡解码，支持范围取决于机型和压缩格式。长边最多 2400 像素。面部模式使用分区内全部标色像素。两点模式对两个圆形选区分别剔除最高和最低各 10% 的亮度样本。预览曝光不参与计算。普通照片的读数还受机内或后期曲线影响。</p>
+  <h3>调色与预览</h3>
+  <p>展开「调色」，点击数值可重置单项。面部调色固定使用原片分区，目标光比会按当前参数求解暗面补光，再对 JPG 复测。暗面去黄仅向阴影补蓝青。通透人像只提亮人物和面部。调色区「导出 JPG」保存当前效果，批量导出仍保留原片测算结果。</p>
+  <h3>六档参考与导出</h3>
+  <p>六档根据原片的面部明暗分布调整曝光。放大图中可查看同一组面部区域在 JPG 上的复测值。大幅提亮会放大噪点或产生光斑，实际布光还会改变阴影和反射。导出包含各档全构图 JPG、对比总览和 CSV 数据，原片保持不变。</p>
+  <footer><span>照片和取样设置只保留到本次关闭。</span><button class="primary" data-act="close">知道了</button></footer>
+</dialog>
+<dialog id="confirm" class="sheet">
+  <h2>清空照片列表？</h2><p>这会移除当前取样和参考图，磁盘上的照片保持不变。</p>
+  <footer><button class="secondary" data-act="close">取消</button><button class="primary" data-act="confirm">清空列表</button></footer>
+</dialog>
+<dialog id="viewer">
+  <div class="v-head"><strong id="v-name"></strong><span id="v-tag"></span><span class="spacer"></span>
+    <button id="v-mask" class="quiet" data-act="viewMask" hidden>查看测光区域</button>
+    <button class="secondary" data-act="save"><i data-icon="download"></i>保存 JPG</button>
+    <button class="icon" data-act="close" title="关闭  Esc"><i data-icon="close"></i></button>
+  </div>
+  <div id="v-image" class="picture"></div>
+  <button class="arrow back" data-act="prev" title="上一档  ←"><i data-icon="left"></i></button>
+  <button class="arrow next" data-act="next" title="下一档  →"><i data-icon="right"></i></button>
+  <div class="v-foot"><div id="v-buttons" class="segments"></div>
+    <div class="v-controls"><button data-act="changeZoom" class="quiet" id="v-zoom"></button><button data-act="compare" class="secondary" id="hold">按住看原片</button></div>
+  </div>
+</dialog>
+<div id="drag" hidden><div><i data-icon="download"></i>松开以导入照片</div></div>
+<div id="toast" role="status" hidden><span></span><button data-act="showExport" class="quiet" hidden>打开文件夹</button></div>
+</body>
+</html>
